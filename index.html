@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trelliswood — AI merge resolution for GitHub forks</title>
+  <meta name="description" content="Trelliswood keeps your GitHub fork current. Automated upstream sync with AI-resolved merge conflicts, verified through GitHub Actions OIDC, with no API key in your runner and no database to run." />
+  <meta property="og:title" content="Trelliswood — AI merge resolution for GitHub forks" />
+  <meta property="og:description" content="Keep your fork in growth. Not in conflict." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#143a2b" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23143a2b'/%3E%3Cpath d='M16 48V18M32 48V12M48 48V24M12 30h40M12 40h40' stroke='%23e9d9a8' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --paper: #f7f4ec;
+      --paper-2: #efe9dc;
+      --ink: #16241d;
+      --ink-soft: #46564c;
+      --forest: #143a2b;
+      --forest-2: #1d4c38;
+      --moss: #2f6b4f;
+      --leaf: #5d9b73;
+      --amber: #c17a2b;
+      --amber-soft: #f3e3c8;
+      --line: #d9d1bf;
+      --white: #fffdf8;
+      --radius: 18px;
+      --shadow: 0 24px 60px -28px rgba(20, 58, 43, .35);
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 17px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+
+    img, svg { max-width: 100%; display: block; }
+
+    .wrap {
+      width: min(1120px, 100% - 40px);
+      margin-inline: auto;
+    }
+
+    /* ---------- Skip link ---------- */
+    .skip {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--forest);
+      color: var(--white);
+      padding: 10px 16px;
+      z-index: 100;
+    }
+    .skip:focus { left: 12px; top: 12px; border-radius: 8px; }
+
+    /* ---------- Header ---------- */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(247, 244, 236, .86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(217, 209, 191, .7);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-family: var(--serif);
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: -.01em;
+      color: var(--forest);
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      flex: none;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: .95rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-soft);
+      font-weight: 500;
+      transition: color .18s ease;
+    }
+
+    .nav-links a:hover { color: var(--forest); }
+
+    .nav-cta { display: flex; align-items: center; gap: 14px; }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 650;
+      font-size: .96rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: transform .16s ease, background .18s ease, border-color .18s ease, color .18s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: var(--forest);
+      color: var(--white);
+      box-shadow: 0 10px 24px -12px rgba(20, 58, 43, .8);
+    }
+    .btn-primary:hover { background: var(--forest-2); }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--line);
+      color: var(--ink);
+    }
+    .btn-ghost:hover { border-color: var(--moss); color: var(--forest); background: rgba(255, 253, 248, .6); }
+
+    .btn-light {
+      background: var(--white);
+      color: var(--forest);
+    }
+    .btn-light:hover { background: var(--amber-soft); }
+
+    .btn-outline-light {
+      border-color: rgba(255, 253, 248, .34);
+      color: var(--white);
+    }
+    .btn-outline-light:hover { border-color: var(--white); background: rgba(255, 253, 248, .08); }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 84px 0 72px;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(900px 460px at 86% -8%, rgba(193, 122, 43, .13), transparent 62%),
+        radial-gradient(720px 420px at -8% 32%, rgba(47, 107, 79, .12), transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr);
+      gap: 56px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--moss);
+      background: rgba(47, 107, 79, .09);
+      border: 1px solid rgba(47, 107, 79, .2);
+      padding: 7px 13px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+    }
+
+    h1, h2, h3 { font-family: var(--serif); line-height: 1.08; letter-spacing: -.02em; margin: 0; }
+
+    h1 {
+      font-size: clamp(2.5rem, 5.2vw, 4.05rem);
+      font-weight: 700;
+      color: var(--forest);
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--amber);
+    }
+
+    .lede {
+      margin: 24px 0 0;
+      font-size: 1.16rem;
+      color: var(--ink-soft);
+      max-width: 56ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .hero-note {
+      margin-top: 22px;
+      font-size: .88rem;
+      color: var(--ink-soft);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-note svg { flex: none; }
+
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-top: 30px;
+      padding-top: 26px;
+      border-top: 1px solid var(--line);
+      font-size: .86rem;
+      color: var(--ink-soft);
+    }
+
+    .trust-row span {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--leaf);
+      box-shadow: 0 0 0 4px rgba(93, 155, 115, .16);
+    }
+
+    /* ---------- Hero visual ---------- */
+    .stage {
+      position: relative;
+      padding: 18px;
+      background: linear-gradient(160deg, #1b4a37, #0f2d21);
+      border-radius: 24px;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .08);
+      color: #e9f1eb;
+    }
+
+    .stage-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 2px 4px 14px;
+      font-family: var(--mono);
+      font-size: .76rem;
+      color: rgba(233, 241, 235, .62);
+    }
+
+    .stage-dots { display: flex; gap: 6px; margin-right: 6px; }
+    .stage-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(233, 241, 235, .22); }
+    .stage-dots i:first-child { background: var(--amber); }
+    .stage-dots i:nth-child(2) { background: var(--leaf); }
+
+    .pr {
+      background: rgba(8, 24, 17, .55);
+      border: 1px solid rgba(233, 241, 235, .12);
+      border-radius: 16px;
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: .74rem;
+      line-height: 1.7;
+    }
+
+    .pr-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(233, 241, 235, .1);
+      font-family: var(--sans);
+    }
+
+    .pr-title { font-weight: 650; font-size: .86rem; color: #f4f8f5; }
+    .pr-badge {
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: #f0d6ab;
+      background: rgba(193, 122, 43, .22);
+      border: 1px solid rgba(193, 122, 43, .4);
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .conflict { color: #c9d6cd; }
+    .conflict .ours { color: #9fd0b3; }
+    .conflict .ours::before { content: "<<<<<<< HEAD\n"; color: #e0a860; display: block; }
+    .conflict .theirs { color: #b7c9dd; }
+    .conflict .sep { color: #e0a860; display: block; }
+    .conflict .theirs::before { content: "=======\n"; color: #e0a860; display: block; }
+    .conflict .theirs::after { content: "\n>>>>>>> upstream/main"; color: #e0a860; display: block; }
+
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+      font-family: var(--sans);
+      font-size: .78rem;
+      color: #b9d8c5;
+      background: rgba(93, 155, 115, .14);
+      border: 1px solid rgba(93, 155, 115, .3);
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    .resolution {
+      margin-top: 14px;
+      background: var(--white);
+      color: var(--ink);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 16px 36px -22px rgba(0, 0, 0, .55);
+      transform: translateY(-6px) rotate(-1.2deg);
+      font-family: var(--sans);
+    }
+
+    .resolution-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .resolution-head strong { font-size: .82rem; color: var(--forest); }
+
+    .confidence {
+      font-family: var(--mono);
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--forest);
+      background: rgba(93, 155, 115, .18);
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .resolution pre {
+      margin: 0;
+      padding: 11px 12px;
+      background: #f3f0e7;
+      border-radius: 10px;
+      font-family: var(--mono);
+      font-size: .72rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      color: #2c3e34;
+    }
+
+    .justification {
+      margin: 11px 0 0;
+      font-size: .8rem;
+      line-height: 1.55;
+      color: var(--ink-soft);
+    }
+
+    .flow-tag {
+      position: absolute;
+      right: -8px;
+      bottom: -14px;
+      background: var(--amber-soft);
+      border: 1px solid #e3c796;
+      color: #7c4c12;
+      font-size: .78rem;
+      font-weight: 650;
+      padding: 9px 14px;
+      border-radius: 12px;
+      box-shadow: 0 14px 30px -16px rgba(124, 76, 18, .55);
+      transform: rotate(1.5deg);
+    }
+
+    /* ---------- Sections ---------- */
+    section { padding: 76px 0; }
+
+    .section-alt { background: var(--paper-2); }
+
+    .section-head { max-width: 680px; margin-bottom: 44px; }
+
+    .kicker {
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin: 0 0 12px;
+    }
+
+    h2 {
+      font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+      color: var(--forest);
+    }
+
+    .section-head p {
+      margin: 16px 0 0;
+      color: var(--ink-soft);
+      font-size: 1.04rem;
+    }
+
+    /* Problem cards */
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 26px 24px;
+    }
+
+    .card h3 {
+      font-size: 1.22rem;
+      margin-bottom: 10px;
+      color: var(--forest);
+    }
+
+    .card p { margin: 0; color: var(--ink-soft); font-size: .95rem; }
+
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+      background: rgba(47, 107, 79, .1);
+      color: var(--moss);
+    }
+
+    /* Steps */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      counter-reset: step;
+    }
+
+    .step {
+      position: relative;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px 22px 22px;
+    }
+
+    .step::before {
+      counter-increment: step;
+      content: counter(step, decimal-leading-zero);
+      font-family: var(--mono);
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--amber);
+      display: block;
+      margin-bottom: 12px;
+      letter-spacing: .08em;
+    }
+
+    .step h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--forest); }
+    .step p { margin: 0; font-size: .92rem; color: var(--ink-soft); }
+
+    .step code, .inline-code {
+      font-family: var(--mono);
+      font-size: .82em;
+      background: rgba(20, 58, 43, .07);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: var(--forest);
+    }
+
+    /* Architecture band */
+    .band {
+      background: linear-gradient(155deg, #163f2f 0%, #0e2a20 100%);
+      color: #e8f0ea;
+      border-radius: 26px;
+      padding: 44px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .band::after {
+      content: "";
+      position: absolute;
+      inset: auto -80px -140px auto;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(193, 122, 43, .22), transparent 68%);
+      pointer-events: none;
+    }
+
+    .band .kicker { color: #e3b472; }
+
+    .band h2 { color: #f8fbf9; }
+
+    .band p { color: rgba(232, 240, 234, .76); }
+
+    .pipe {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 34px;
+      align-items: stretch;
+    }
+
+    .pipe-step {
+      background: rgba(255, 253, 248, .06);
+      border: 1px solid rgba(233, 241, 235, .14);
+      border-radius: 14px;
+      padding: 16px 14px;
+    }
+
+    .pipe-step small {
+      display: block;
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: #e3b472;
+      margin-bottom: 8px;
+    }
+
+    .pipe-step strong {
+      display: block;
+      font-family: var(--serif);
+      font-size: 1.02rem;
+      line-height: 1.25;
+      margin-bottom: 6px;
+      color: #f8fbf9;
+    }
+
+    .pipe-step span {
+      font-size: .8rem;
+      line-height: 1.5;
+      color: rgba(232, 240, 234, .72);
+    }
+
+    .band-note {
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(233, 241, 235, .13);
+      font-size: .88rem;
+      color: rgba(232, 240, 234, .68);
+    }
+
+    /* Security grid */
+    .cards-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .feature {
+      display: flex;
+      gap: 16px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .feature .ficon {
+      flex: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .feature h3 { font-size: 1.12rem; margin-bottom: 6px; color: var(--forest); }
+    .feature p { margin: 0; font-size: .93rem; color: var(--ink-soft); }
+
+    /* Pricing */
+    .price-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+      gap: 36px;
+      align-items: center;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: var(--shadow);
+    }
+
+    .price-card h3 { font-size: 1.65rem; color: var(--forest); margin-bottom: 12px; }
+
+    .price-card p { margin: 0 0 18px; color: var(--ink-soft); }
+
+    .ticks { list-style: none; margin: 0 0 26px; padding: 0; display: grid; gap: 10px; }
+
+    .ticks li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: .95rem;
+      color: var(--ink);
+    }
+
+    .ticks svg { flex: none; margin-top: 3px; color: var(--moss); }
+
+    .price-box {
+      background: var(--forest);
+      color: #eaf2ec;
+      border-radius: 18px;
+      padding: 28px;
+      text-align: center;
+    }
+
+    .price-box .price-label {
+      font-size: .74rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #e3b472;
+      font-weight: 700;
+    }
+
+    .price-box .price-line {
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      margin: 10px 0 6px;
+      color: #f8fbf9;
+    }
+
+    .price-box p {
+      font-size: .86rem;
+      color: rgba(232, 240, 234, .68);
+      margin: 0 0 20px;
+    }
+
+    .price-box .btn { width: 100%; }
+
+    .price-box small {
+      display: block;
+      margin-top: 12px;
+      font-size: .78rem;
+      color: rgba(232, 240, 234, .55);
+    }
+
+    /* Code sample */
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+      gap: 40px;
+      align-items: center;
+    }
+
+    .code-card {
+      background: #10271d;
+      color: #dbe8df;
+      border-radius: 18px;
+      padding: 22px;
+      font-family: var(--mono);
+      font-size: .79rem;
+      line-height: 1.75;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+
+    .code-card .c-dim { color: #8aa596; }
+    .code-card .c-key { color: #e3b472; }
+    .code-card .c-str { color: #a9d6b9; }
+    .code-card .c-tag { color: #94b9d8; }
+
+    /* FAQ */
+    .faq { display: grid; gap: 12px; max-width: 820px; }
+
+    details {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0 22px;
+    }
+
+    summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 19px 0;
+      font-weight: 650;
+      color: var(--forest);
+      font-size: 1rem;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    summary::after {
+      content: "+";
+      font-family: var(--sans);
+      font-size: 1.35rem;
+      font-weight: 400;
+      line-height: 1;
+      color: var(--moss);
+      flex: none;
+      transition: transform .18s ease;
+    }
+
+    details[open] summary::after { transform: rotate(45deg); }
+
+    details p {
+      margin: 0 0 20px;
+      color: var(--ink-soft);
+      font-size: .95rem;
+      max-width: 68ch;
+    }
+
+    /* Final CTA */
+    .final {
+      text-align: center;
+      padding-bottom: 96px;
+    }
+
+    .final h2 { margin-bottom: 16px; }
+
+    .final p {
+      color: var(--ink-soft);
+      max-width: 56ch;
+      margin: 0 auto 28px;
+    }
+
+    .final-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 34px 0 40px;
+      color: var(--ink-soft);
+      font-size: .88rem;
+    }
+
+    .footer-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--serif);
+      font-weight: 700;
+      color: var(--forest);
+      font-size: 1.05rem;
+    }
+
+    .footer-brand svg { width: 26px; height: 26px; }
+
+    footer nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    footer nav a { text-decoration: none; color: var(--ink-soft); }
+    footer nav a:hover { color: var(--forest); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 980px) {
+      .hero-grid, .split, .price-card { grid-template-columns: 1fr; }
+      .hero { padding-top: 56px; }
+      .cards-3 { grid-template-columns: 1fr 1fr; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .pipe { grid-template-columns: 1fr 1fr; }
+      .flow-tag { right: 12px; }
+      .band { padding: 32px; }
+    }
+
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+      .nav-cta .btn-ghost { display: none; }
+      .cards-3, .cards-2, .steps, .pipe { grid-template-columns: 1fr; }
+      section { padding: 56px 0; }
+      .price-card { padding: 26px; }
+      .stage { padding: 12px; }
+      .resolution { transform: none; }
+      .flow-tag {
+        position: static;
+        display: inline-block;
+        margin-top: 14px;
+        transform: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="Trelliswood home">
+        <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#143a2b"/>
+          <path d="M16 48V18M32 48V12M48 48V24M12 30h40M12 40h40" stroke="#e9d9a8" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        Trelliswood
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#security">Security</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+
+      <div class="nav-cta">
+        <a class="btn btn-ghost" href="#how">See the flow</a>
+        <a class="btn btn-primary" href="#pricing">Get started</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">AI merge resolution for GitHub forks</span>
+          <h1>Keep your fork in growth.<br /><em>Not in conflict.</em></h1>
+          <p class="lede">
+            Trelliswood keeps your fork current with upstream automatically. Your GitHub Action sends only the conflict block; our Worker verifies the run through GitHub Actions OIDC, asks Claude for a resolution, and returns structured code with a plain-English justification and confidence score.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#pricing">
+              Start syncing
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="#how">See how it works</a>
+          </div>
+
+          <p class="hero-note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.5 2.5 3.8v3.6c0 3.2 2.3 5.8 5.5 7.1 3.2-1.3 5.5-3.9 5.5-7.1V3.8L8 1.5Z" stroke="#2f6b4f" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            Your Anthropic key stays in Cloudflare. Never in a user runner.
+          </p>
+
+          <div class="trust-row">
+            <span><i class="dot"></i>Verified via GitHub OIDC</span>
+            <span><i class="dot"></i>Billed through Marketplace</span>
+            <span><i class="dot"></i>Zero database</span>
+            <span><i class="dot"></i>Validated JSON contract</span>
+          </div>
+        </div>
+
+        <div class="stage" aria-label="Example conflict resolution returned by Trelliswood">
+          <div class="stage-top">
+            <span class="stage-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            sync / src/client.ts
+          </div>
+
+          <div class="pr">
+            <div class="pr-head">
+              <span class="pr-title">Conflict from upstream/main</span>
+              <span class="pr-badge">3 hunks</span>
+            </div>
+            <div class="conflict">
+              <span class="ours">  const timeout = 10_000;</span>
+              <span class="theirs">  const timeout = options.timeout ?? 15_000;</span>
+            </div>
+            <span class="stamp">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              OIDC verified · account rate limit passed
+            </span>
+          </div>
+
+          <div class="resolution">
+            <div class="resolution-head">
+              <strong>Resolution</strong>
+              <span class="confidence">confidence 0.92</span>
+            </div>
+            <pre>const timeout = options.timeout ?? 15_000;</pre>
+            <p class="justification">
+              Upstream changed the default to a configurable option; preserving the option override keeps the new behavior while staying backward compatible with callers that pass a timeout.
+            </p>
+          </div>
+
+          <div class="flow-tag">Suggested patch, not a blind overwrite</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-alt">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">The old way</p>
+          <h2>Forks drift. Conflict cleanup shouldn't eat your week.</h2>
+          <p>Keeping a fork synced is mostly ceremony and one stubborn file. Manual rebases get skipped, bots overwrite changes, and automation that needs your API key becomes a security question.</p>
+        </div>
+
+        <div class="cards-3">
+          <div class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 3v14M5 7l5-4 5 4M5 13l5 4 5-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Silent drift</h3>
+            <p>Upstream moves on. Your fork quietly falls behind until a sync turns into a multi-day merge project.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 5h12M4 10h12M4 15h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="15" cy="15" r="2.4" stroke="currentColor" stroke-width="1.5"/></svg>
+            </div>
+            <h3>Blind overwrites</h3>
+            <p>A "just take upstream" bot erases local intent. A human has to inspect every conflict anyway.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2.5 3.8 5.2v4.3c0 3.6 2.6 6.4 6.2 7.9 3.6-1.5 6.2-4.3 6.2-7.9V5.2L10 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 10.2 9.2 11.8l3.2-3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Keys in runners</h3>
+            <p>Handing your Anthropic key to user-controlled workflows is a leak waiting to happen. There's a better boundary.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">How it works</p>
+          <h2>Git stays on your runner. Resolution lives behind a verified proxy.</h2>
+          <p>Trelliswood is not a bot that force-pushes your branch. It returns a clean, structured patch for your workflow to apply and open as a reviewable pull request.</p>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <h3>Fetch upstream</h3>
+            <p>Your GitHub Action runs <code>git fetch upstream</code> and detects a merge conflict as usual. Git and compute stay on your runner.</p>
+          </div>
+          <div class="step">
+            <h3>Send the conflict</h3>
+            <p>Only the conflicting file path, the conflict block, and an optional fork intent are posted with a short-lived OIDC token.</p>
+          </div>
+          <div class="step">
+            <h3>Verify &amp; resolve</h3>
+            <p>Trelliswood checks the token, subscription, and rate limit — then asks Claude to return <code>resolvedCode</code>, justification, and confidence.</p>
+          </div>
+          <div class="step">
+            <h3>Review the PR</h3>
+            <p>Your workflow applies the validated patch. Clean merges can auto-merge; AI-resolved conflicts stay open as documented PRs.</p>
+          </div>
+        </div>
+
+        <div class="band" style="margin-top: 46px;">
+          <p class="kicker">Request path</p>
+          <h2>One narrow door between your runner and the model.</h2>
+          <p>The Worker is stateless and stops at every gate before a single token is spent.</p>
+
+          <div class="pipe">
+            <div class="pipe-step">
+              <small>01 · Runner</small>
+              <strong>GitHub Actions</strong>
+              <span>Requests an OIDC token with <code>id-token: write</code>.</span>
+            </div>
+            <div class="pipe-step">
+              <small>02 · Verify</small>
+              <strong>OIDC claims</strong>
+              <span>Issuer, audience, RS256 signature, and <code>sub</code>/<code>repository</code> consistency.</span>
+            </div>
+            <div class="pipe-step">
+              <small>03 · Entitle</small>
+              <strong>Marketplace + limits</strong>
+              <span>Subscription checked with 5-minute edge caching; per-account limiter runs before Claude.</span>
+            </div>
+            <div class="pipe-step">
+              <small>04 · Resolve</small>
+              <strong>Validated payload</strong>
+              <span>Size and field checks, then a forced tool schema so the reply is always structured.</span>
+            </div>
+            <div class="pipe-step">
+              <small>05 · Return</small>
+              <strong>Structured JSON</strong>
+              <span>Only <code>resolvedCode</code>, <code>justification</code>, and <code>confidence</code> reach the caller.</span>
+            </div>
+          </div>
+
+          <p class="band-note">
+            Optional allowlists restrict the proxy to specific repositories and workflow refs. Transient billing lookups fail with 503 instead of denying a paying account.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-alt">
+      <div class="wrap split">
+        <div>
+          <p class="kicker">A resolution you can read</p>
+          <h2>Every suggestion explains itself.</h2>
+          <p style="color: var(--ink-soft); margin: 16px 0 22px;">
+            The proxy validates Claude's output against a fixed contract and rejects truncated, refusal, or malformed responses. What lands in your PR is code, a reason, and a number — ready for a human to approve.
+          </p>
+          <ul class="ticks">
+            <li>
+              <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Confidence enforced between 0 and 1
+            </li>
+            <li>
+              <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Tool-schema output, checked before returning
+            </li>
+            <li>
+              <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Model configurable via <span class="inline-code">ANTHROPIC_MODEL</span>
+            </li>
+            <li>
+              <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Raw upstream errors never returned to callers
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-card" aria-label="Example API response">
+<span class="c-dim">POST</span> /  <span class="c-tag">Authorization: Bearer &lt;OIDC token&gt;</span><br />
+{<br />
+&nbsp;&nbsp;<span class="c-key">"filePath"</span>: <span class="c-str">"src/client.ts"</span>,<br />
+&nbsp;&nbsp;<span class="c-key">"conflictBlock"</span>: <span class="c-str">"&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD ..."</span>,<br />
+&nbsp;&nbsp;<span class="c-key">"forkIntent"</span>: <span class="c-str">"Keep our 15s default override"</span><br />
+}<br /><br />
+<span class="c-dim">200</span> {<br />
+&nbsp;&nbsp;<span class="c-key">"resolvedCode"</span>: <span class="c-str">"const timeout = options.timeout ?? 15_000;"</span>,<br />
+&nbsp;&nbsp;<span class="c-key">"justification"</span>: <span class="c-str">"Preserves upstream's configurable default…"</span>,<br />
+&nbsp;&nbsp;<span class="c-key">"confidence"</span>: <span class="c-str">0.92</span><br />
+}
+        </div>
+      </div>
+    </section>
+
+    <section id="security">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Built to be trusted</p>
+          <h2>Security isn't a feature bolted on. It's the shape of the thing.</h2>
+          <p>Database-free by design, narrow by contract, and verified before anything expensive happens.</p>
+        </div>
+
+        <div class="cards-2">
+          <div class="feature">
+            <div class="ficon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2.5 3.8 5.2v4.3c0 3.6 2.6 6.4 6.2 7.9 3.6-1.5 6.2-4.3 6.2-7.9V5.2L10 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <h3>OIDC verification, not shared secrets</h3>
+              <p>Tokens are checked for issuer, audience, RS256 signature, required repository claims, and <code>sub</code>/<code>repository</code> consistency.</p>
+            </div>
+          </div>
+          <div class="feature">
+            <div class="ficon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="4" y="9" width="12" height="8" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M7 9V6.8a3 3 0 0 1 6 0V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <h3>Your key never leaves Cloudflare</h3>
+              <p>The Anthropic key lives in Worker secrets. Workflows never see it, and callers receive only the validated resolution.</p>
+            </div>
+          </div>
+          <div class="feature">
+            <div class="ficon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><ellipse cx="10" cy="5" rx="5.5" ry="2.4" stroke="currentColor" stroke-width="1.5"/><path d="M4.5 5v5c0 1.3 2.5 2.4 5.5 2.4s5.5-1.1 5.5-2.4V5M4.5 10v5c0 1.3 2.5 2.4 5.5 2.4s5.5-1.1 5.5-2.4v-5" stroke="currentColor" stroke-width="1.5"/></svg>
+            </div>
+            <div>
+              <h3>No database to run or breach</h3>
+              <p>No stored conflicts, no user records. Definitive subscription status is edge-cached for five minutes; transient errors fail open with 503.</p>
+            </div>
+          </div>
+          <div class="feature">
+            <div class="ficon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 6h12M4 10h12M4 14h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14 12.5v4M12 14.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <h3>Spend protected by design</h3>
+              <p>Request size caps, strict payload validation, and a per-account rate limiter run before Claude is called. Runaway loops get stopped early.</p>
+            </div>
+          </div>
+          <div class="feature">
+            <div class="ficon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 3.5h7l3 3v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.5 10h5M7.5 13h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <h3>PRs are the audit log</h3>
+              <p>Clean merges can auto-merge. Resolved conflicts arrive with their justification, so review history lives where your team already works.</p>
+            </div>
+          </div>
+          <div class="feature">
+            <div class="ficon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2.5v15M2.5 10h15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="1.6"/></svg>
+            </div>
+            <div>
+              <h3>Narrow by allowlist</h3>
+              <p>Restrict calls to exact repositories and workflow refs with optional allowlists. If you only trust one repo, only that repo gets through.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-alt" id="pricing">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Pricing</p>
+          <h2>Billing lives where your repo lives.</h2>
+          <p>Subscriptions are managed through GitHub Marketplace. No second account, no separate API key to manage, and no per-seat admin.</p>
+        </div>
+
+        <div class="price-card">
+          <div>
+            <h3>Trelliswood for GitHub Actions</h3>
+            <p>Install the GitHub App, choose a Marketplace plan, and drop the reusable sync workflow into your repository. Your runners do the Git work; the proxy handles the hard part.</p>
+
+            <ul class="ticks">
+              <li>
+                <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                AI-resolved conflicts with justification + confidence
+              </li>
+              <li>
+                <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                GitHub Actions OIDC authentication
+              </li>
+              <li>
+                <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Per-account rate limits and optional allowlists
+              </li>
+              <li>
+                <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Stateless hosting — no database, no stored conflicts
+              </li>
+            </ul>
+          </div>
+
+          <div class="price-box">
+            <div class="price-label">GitHub Marketplace</div>
+            <div class="price-line">Pick a plan on GitHub</div>
+            <p>Manage, upgrade, or cancel billing from your GitHub account.</p>
+            <a class="btn btn-light" href="#top">Get started on Marketplace</a>
+            <small>Already installed? Connect your workflow and open your first sync PR.</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head" style="margin-inline: auto; text-align: center;">
+          <p class="kicker">Questions, answered</p>
+          <h2>Before you wire it in</h2>
+        </div>
+
+        <div class="faq" style="margin-inline: auto;">
+          <details open>
+            <summary>Do you clone our repository or run our CI?</summary>
+            <p>No. Git operations and all compute happen on your GitHub Actions runner. Trelliswood receives only the conflict payload you send and returns a structured resolution.</p>
+          </details>
+          <details>
+            <summary>Where is our Anthropic API key stored?</summary>
+            <p>In Cloudflare Worker secrets. It is never exposed to user-controlled workflows, and raw upstream provider error bodies are never returned to callers.</p>
+          </details>
+          <details>
+            <summary>What happens when a fix isn't clear?</summary>
+            <p>You get a confidence score and a plain-English justification. Resolved conflicts can stay open as PRs for review. Truncated, refusal, or malformed model responses are rejected with a 502 instead of being passed along.</p>
+          </details>
+          <details>
+            <summary>Does it work when Claude is retired or we want a different model?</summary>
+            <p>Yes. The model is configurable via the <code>ANTHROPIC_MODEL</code> Worker variable, so it can be updated without code changes.</p>
+          </details>
+          <details>
+            <summary>What if GitHub's billing API has a transient hiccup?</summary>
+            <p>Trelliswood only caches definitive subscription results. Temporary GitHub or network errors return 503 rather than denying a paying account.</p>
+          </details>
+          <details>
+            <summary>Can we limit it to one repository or workflow?</summary>
+            <p>Yes. Optional allowlists restrict access by exact <code>owner/repo</code> and exact <code>workflow_ref</code> values.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final">
+      <div class="wrap">
+        <p class="kicker">Let it grow</p>
+        <h2>Your fork, trained toward upstream.</h2>
+        <p>Stop scheduling sync days. Put the conflict resolution behind a verified boundary and let reviewed PRs do the rest.</p>
+        <div class="final-actions">
+          <a class="btn btn-primary" href="#pricing">Start syncing</a>
+          <a class="btn btn-ghost" href="#how">Review the request path</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-grid">
+      <span class="footer-brand">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#143a2b"/>
+          <path d="M16 48V18M32 48V12M48 48V24M12 30h40M12 40h40" stroke="#e9d9a8" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        Trelliswood
+      </span>
+      <nav aria-label="Footer">
+        <a href="#how">How it works</a>
+        <a href="#security">Security</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <span>© <span id="year">2026</span> Trelliswood. Keep your fork in growth.</span>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
