@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Trelliswood — AI merge resolution for GitHub forks</title>
-  <meta name="description" content="Trelliswood keeps your GitHub fork current. Automated upstream sync with AI-resolved merge conflicts, verified through GitHub Actions OIDC, with no API key in your runner and no database to run." />
-  <meta property="og:title" content="Trelliswood — AI merge resolution for GitHub forks" />
-  <meta property="og:description" content="Keep your fork in growth. Not in conflict." />
+  <meta name="description" content="Trelliswood syncs your GitHub fork with upstream and resolves merge conflicts with AI. Review the PR. Git stays on your runner." />
+  <meta property="og:title" content="Trelliswood — Sync your fork. Skip the conflicts." />
+  <meta property="og:description" content="AI merge conflict resolution for GitHub forks. Reviewable PRs, clear reasoning, no stored code." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://trelliswood.app/" />
   <meta property="og:image" content="https://trelliswood.app/assets/og-image.jpg" />
@@ -900,9 +900,9 @@
       <div class="wrap hero-grid">
         <div>
           <span class="eyebrow">AI merge resolution for GitHub forks</span>
-          <h1>Keep your fork in growth.<br /><em>Not in conflict.</em></h1>
+          <h1>Sync your fork.<br /><em>Skip the conflicts.</em></h1>
           <p class="lede">
-            Trelliswood keeps your fork current with upstream automatically. Your GitHub Action sends only the conflict block; our Worker verifies the run through GitHub Actions OIDC, asks Claude for a resolution, and returns structured code with a plain-English justification and confidence score.
+            Trelliswood resolves upstream merge conflicts with AI and opens a PR you can review. Your code stays on your runner, and every fix waits for your approval.
           </p>
 
           <div class="hero-actions">
@@ -915,14 +915,14 @@
 
           <p class="hero-note">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.5 2.5 3.8v3.6c0 3.2 2.3 5.8 5.5 7.1 3.2-1.3 5.5-3.9 5.5-7.1V3.8L8 1.5Z" stroke="#2f6b4f" stroke-width="1.4" stroke-linejoin="round"/></svg>
-            Your Anthropic key stays in Cloudflare. Never in a user runner.
+            Every AI fix arrives as a reviewable PR.
           </p>
 
           <div class="trust-row">
-            <span><i class="dot"></i>Verified via GitHub OIDC</span>
-            <span><i class="dot"></i>Billed through Marketplace</span>
-            <span><i class="dot"></i>Zero database</span>
-            <span><i class="dot"></i>Validated JSON contract</span>
+            <span><i class="dot"></i>GitHub OIDC</span>
+            <span><i class="dot"></i>Marketplace billing</span>
+            <span><i class="dot"></i>No database</span>
+            <span><i class="dot"></i>Reviewable PRs</span>
           </div>
         </div>
 
@@ -943,7 +943,7 @@
             </div>
             <span class="stamp">
               <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              OIDC verified · account rate limit passed
+              Verified · rate limit passed
             </span>
           </div>
 
@@ -954,11 +954,11 @@
             </div>
             <pre>const timeout = options.timeout ?? 15_000;</pre>
             <p class="justification">
-              Upstream changed the default to a configurable option; preserving the option override keeps the new behavior while staying backward compatible with callers that pass a timeout.
+              Upstream made the default configurable. Keeping the override keeps the new behavior and existing callers happy.
             </p>
           </div>
 
-          <div class="flow-tag">Suggested patch, not a blind overwrite</div>
+          <div class="flow-tag">A patch, not a blind overwrite</div>
         </div>
       </div>
     </section>
@@ -966,9 +966,9 @@
     <section class="section-alt">
       <div class="wrap">
         <div class="section-head">
-          <p class="kicker">The old way</p>
-          <h2>Forks drift. Conflict cleanup shouldn't eat your week.</h2>
-          <p>Keeping a fork synced is mostly ceremony and one stubborn file. Manual rebases get skipped, bots overwrite changes, and automation that needs your API key becomes a security question.</p>
+          <p class="kicker">The problem</p>
+          <h2>Forks rot quietly.</h2>
+          <p>Upstream keeps moving. Your fork falls behind. Then one day a routine sync turns into a week of conflict cleanup.</p>
         </div>
 
         <div class="cards-3">
@@ -976,22 +976,22 @@
             <div class="card-icon" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 3v14M5 7l5-4 5 4M5 13l5 4 5-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
-            <h3>Silent drift</h3>
-            <p>Upstream moves on. Your fork quietly falls behind until a sync turns into a multi-day merge project.</p>
+            <h3>Drift</h3>
+            <p>A few commits behind becomes a hundred.</p>
           </div>
           <div class="card">
             <div class="card-icon" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 5h12M4 10h12M4 15h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="15" cy="15" r="2.4" stroke="currentColor" stroke-width="1.5"/></svg>
             </div>
             <h3>Blind overwrites</h3>
-            <p>A "just take upstream" bot erases local intent. A human has to inspect every conflict anyway.</p>
+            <p>"Just take upstream" erases your work. You end up diffing every conflict by hand anyway.</p>
           </div>
           <div class="card">
             <div class="card-icon" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2.5 3.8 5.2v4.3c0 3.6 2.6 6.4 6.2 7.9 3.6-1.5 6.2-4.3 6.2-7.9V5.2L10 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 10.2 9.2 11.8l3.2-3.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
-            <h3>Keys in runners</h3>
-            <p>Handing your Anthropic key to user-controlled workflows is a leak waiting to happen. There's a better boundary.</p>
+            <h3>One wrong merge</h3>
+            <p>One careless overwrite can break your fork for days.</p>
           </div>
         </div>
       </div>
@@ -1001,64 +1001,64 @@
       <div class="wrap">
         <div class="section-head">
           <p class="kicker">How it works</p>
-          <h2>Git stays on your runner. Resolution lives behind a verified proxy.</h2>
-          <p>Trelliswood is not a bot that force-pushes your branch. It returns a clean, structured patch for your workflow to apply and open as a reviewable pull request.</p>
+          <h2>Your runner does the Git. We handle the conflicts.</h2>
+          <p>No force-pushes. No black box. Just a clean patch your workflow opens as a PR.</p>
         </div>
 
         <div class="steps">
           <div class="step">
             <h3>Fetch upstream</h3>
-            <p>Your GitHub Action runs <code>git fetch upstream</code> and detects a merge conflict as usual. Git and compute stay on your runner.</p>
+            <p>Your Action runs <code>git fetch upstream</code>. Git stays on your runner.</p>
           </div>
           <div class="step">
             <h3>Send the conflict</h3>
-            <p>Only the conflicting file path, the conflict block, and an optional fork intent are posted with a short-lived OIDC token.</p>
+            <p>Posts the file, the conflict block, and an optional intent with a short-lived OIDC token.</p>
           </div>
           <div class="step">
-            <h3>Verify &amp; resolve</h3>
-            <p>Trelliswood checks the token, subscription, and rate limit — then asks Claude to return <code>resolvedCode</code>, justification, and confidence.</p>
+            <h3>Get a resolution</h3>
+            <p>Claude returns resolved code, a plain-English reason, and a confidence score.</p>
           </div>
           <div class="step">
             <h3>Review the PR</h3>
-            <p>Your workflow applies the validated patch. Clean merges can auto-merge; AI-resolved conflicts stay open as documented PRs.</p>
+            <p>Your workflow applies it. Clean merges can auto-merge; AI fixes wait for your review.</p>
           </div>
         </div>
 
         <div class="band" style="margin-top: 46px;">
-          <p class="kicker">Request path</p>
-          <h2>One narrow door between your runner and the model.</h2>
-          <p>The Worker is stateless and stops at every gate before a single token is spent.</p>
+          <p class="kicker">The checkpoint</p>
+          <h2>Five checks before we spend a token.</h2>
+          <p>Stateless, narrow, and verified at every step.</p>
 
           <div class="pipe">
             <div class="pipe-step">
               <small>01 · Runner</small>
               <strong>GitHub Actions</strong>
-              <span>Requests an OIDC token with <code>id-token: write</code>.</span>
+              <span>Asks for a short-lived OIDC token.</span>
             </div>
             <div class="pipe-step">
               <small>02 · Verify</small>
-              <strong>OIDC claims</strong>
-              <span>Issuer, audience, RS256 signature, and <code>sub</code>/<code>repository</code> consistency.</span>
+              <strong>OIDC</strong>
+              <span>Issuer, audience, signature, and repo match.</span>
             </div>
             <div class="pipe-step">
               <small>03 · Entitle</small>
-              <strong>Marketplace + limits</strong>
-              <span>Subscription checked with 5-minute edge caching; per-account limiter runs before Claude.</span>
+              <strong>Plan + limit</strong>
+              <span>Marketplace subscription and per-account rate limit.</span>
             </div>
             <div class="pipe-step">
               <small>04 · Resolve</small>
-              <strong>Validated payload</strong>
-              <span>Size and field checks, then a forced tool schema so the reply is always structured.</span>
+              <strong>Claude</strong>
+              <span>Payload validated, reply forced into a fixed schema.</span>
             </div>
             <div class="pipe-step">
               <small>05 · Return</small>
-              <strong>Structured JSON</strong>
-              <span>Only <code>resolvedCode</code>, <code>justification</code>, and <code>confidence</code> reach the caller.</span>
+              <strong>Patch + reason</strong>
+              <span>Code, justification, and confidence. Nothing else.</span>
             </div>
           </div>
 
           <p class="band-note">
-            Optional allowlists restrict the proxy to specific repositories and workflow refs. Transient billing lookups fail with 503 instead of denying a paying account.
+            Optional allowlists restrict exact repos and workflows. Billing hiccups return 503 — never a false denial.
           </p>
         </div>
       </div>
@@ -1067,27 +1067,27 @@
     <section class="section-alt">
       <div class="wrap split">
         <div>
-          <p class="kicker">A resolution you can read</p>
-          <h2>Every suggestion explains itself.</h2>
+          <p class="kicker">No black box</p>
+          <h2>Every fix explains itself.</h2>
           <p style="color: var(--ink-soft); margin: 16px 0 22px;">
-            The proxy validates Claude's output against a fixed contract and rejects truncated, refusal, or malformed responses. What lands in your PR is code, a reason, and a number — ready for a human to approve.
+            Read the reason before you merge. Malformed or half-finished answers are rejected before they reach your PR.
           </p>
           <ul class="ticks">
             <li>
               <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Confidence enforced between 0 and 1
+              Confidence score, 0 to 1
             </li>
             <li>
               <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Tool-schema output, checked before returning
+              Output validated before returning
             </li>
             <li>
               <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Model configurable via <span class="inline-code">ANTHROPIC_MODEL</span>
+              Swap models with <span class="inline-code">ANTHROPIC_MODEL</span>
             </li>
             <li>
               <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Raw upstream errors never returned to callers
+              Provider errors never exposed
             </li>
           </ul>
         </div>
@@ -1111,9 +1111,9 @@
     <section id="security">
       <div class="wrap">
         <div class="section-head">
-          <p class="kicker">Built to be trusted</p>
-          <h2>Security isn't a feature bolted on. It's the shape of the thing.</h2>
-          <p>Database-free by design, narrow by contract, and verified before anything expensive happens.</p>
+          <p class="kicker">Security</p>
+          <h2>Verified, stateless, and locked down.</h2>
+          <p>No database. No stored code. No door left open.</p>
         </div>
 
         <div class="cards-2">
@@ -1122,8 +1122,8 @@
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2.5 3.8 5.2v4.3c0 3.6 2.6 6.4 6.2 7.9 3.6-1.5 6.2-4.3 6.2-7.9V5.2L10 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
             </div>
             <div>
-              <h3>OIDC verification, not shared secrets</h3>
-              <p>Tokens are checked for issuer, audience, RS256 signature, required repository claims, and <code>sub</code>/<code>repository</code> consistency.</p>
+              <h3>OIDC, not shared secrets</h3>
+              <p>Every request proves which repo and workflow it came from.</p>
             </div>
           </div>
           <div class="feature">
@@ -1131,8 +1131,8 @@
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="4" y="9" width="12" height="8" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M7 9V6.8a3 3 0 0 1 6 0V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
             </div>
             <div>
-              <h3>Your key never leaves Cloudflare</h3>
-              <p>The Anthropic key lives in Worker secrets. Workflows never see it, and callers receive only the validated resolution.</p>
+              <h3>Only the conflict block</h3>
+              <p>We never clone your repo or see its history. Just the conflicting hunk.</p>
             </div>
           </div>
           <div class="feature">
@@ -1140,8 +1140,8 @@
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><ellipse cx="10" cy="5" rx="5.5" ry="2.4" stroke="currentColor" stroke-width="1.5"/><path d="M4.5 5v5c0 1.3 2.5 2.4 5.5 2.4s5.5-1.1 5.5-2.4V5M4.5 10v5c0 1.3 2.5 2.4 5.5 2.4s5.5-1.1 5.5-2.4v-5" stroke="currentColor" stroke-width="1.5"/></svg>
             </div>
             <div>
-              <h3>No database to run or breach</h3>
-              <p>No stored conflicts, no user records. Definitive subscription status is edge-cached for five minutes; transient errors fail open with 503.</p>
+              <h3>Nothing to breach</h3>
+              <p>No database. No stored conflicts. Only a five-minute subscription cache.</p>
             </div>
           </div>
           <div class="feature">
@@ -1149,8 +1149,8 @@
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M4 6h12M4 10h12M4 14h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14 12.5v4M12 14.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
             </div>
             <div>
-              <h3>Spend protected by design</h3>
-              <p>Request size caps, strict payload validation, and a per-account rate limiter run before Claude is called. Runaway loops get stopped early.</p>
+              <h3>Spend capped first</h3>
+              <p>Size limits, payload checks, and rate limits run before Claude does.</p>
             </div>
           </div>
           <div class="feature">
@@ -1159,7 +1159,7 @@
             </div>
             <div>
               <h3>PRs are the audit log</h3>
-              <p>Clean merges can auto-merge. Resolved conflicts arrive with their justification, so review history lives where your team already works.</p>
+              <p>Every AI fix arrives with its reasoning, ready for review.</p>
             </div>
           </div>
           <div class="feature">
@@ -1167,8 +1167,8 @@
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2.5v15M2.5 10h15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="1.6"/></svg>
             </div>
             <div>
-              <h3>Narrow by allowlist</h3>
-              <p>Restrict calls to exact repositories and workflow refs with optional allowlists. If you only trust one repo, only that repo gets through.</p>
+              <h3>Only your repos</h3>
+              <p>Optional allowlists restrict calls to exact repos and workflows.</p>
             </div>
           </div>
         </div>
@@ -1179,31 +1179,31 @@
       <div class="wrap">
         <div class="section-head">
           <p class="kicker">Pricing</p>
-          <h2>Billing lives where your repo lives.</h2>
-          <p>Subscriptions are managed through GitHub Marketplace. No second account, no separate API key to manage, and no per-seat admin.</p>
+          <h2>Billed through GitHub Marketplace.</h2>
+          <p>Pick a plan where your repo lives. Upgrade or cancel there too.</p>
         </div>
 
         <div class="price-card">
           <div>
             <h3>Trelliswood for GitHub Actions</h3>
-            <p>Install the GitHub App, choose a Marketplace plan, and drop the reusable sync workflow into your repository. Your runners do the Git work; the proxy handles the hard part.</p>
+            <p>Install the app, pick a plan, add the workflow. Your runner does the Git work; we handle the conflicts.</p>
 
             <ul class="ticks">
               <li>
                 <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                AI-resolved conflicts with justification + confidence
+                AI fixes with reason + confidence
               </li>
               <li>
                 <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                GitHub Actions OIDC authentication
+                GitHub OIDC auth
               </li>
               <li>
                 <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                Per-account rate limits and optional allowlists
+                Rate limits and allowlists
               </li>
               <li>
                 <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                Stateless hosting — no database, no stored conflicts
+                No database, no stored code
               </li>
             </ul>
           </div>
@@ -1211,9 +1211,9 @@
           <div class="price-box">
             <div class="price-label">GitHub Marketplace</div>
             <div class="price-line">Pick a plan on GitHub</div>
-            <p>Manage, upgrade, or cancel billing from your GitHub account.</p>
-            <a class="btn btn-light" href="#top">Get started on Marketplace</a>
-            <small>Already installed? Connect your workflow and open your first sync PR.</small>
+            <p>Upgrade or cancel from your GitHub account.</p>
+            <a class="btn btn-light" href="#top">Open Marketplace</a>
+            <small>Already installed? Open your first sync PR.</small>
           </div>
         </div>
       </div>
@@ -1222,34 +1222,34 @@
     <section>
       <div class="wrap">
         <div class="section-head" style="margin-inline: auto; text-align: center;">
-          <p class="kicker">Questions, answered</p>
-          <h2>Before you wire it in</h2>
+          <p class="kicker">FAQ</p>
+          <h2>Quick answers</h2>
         </div>
 
         <div class="faq" style="margin-inline: auto;">
           <details open>
-            <summary>Do you clone our repository or run our CI?</summary>
-            <p>No. Git operations and all compute happen on your GitHub Actions runner. Trelliswood receives only the conflict payload you send and returns a structured resolution.</p>
+            <summary>Do you clone our repo?</summary>
+            <p>No. Git stays on your runner. We only receive the conflict block and return a resolution.</p>
           </details>
           <details>
-            <summary>Where is our Anthropic API key stored?</summary>
-            <p>In Cloudflare Worker secrets. It is never exposed to user-controlled workflows, and raw upstream provider error bodies are never returned to callers.</p>
+            <summary>What do you store?</summary>
+            <p>Nothing. Trelliswood is stateless — no database and no stored conflicts.</p>
           </details>
           <details>
-            <summary>What happens when a fix isn't clear?</summary>
-            <p>You get a confidence score and a plain-English justification. Resolved conflicts can stay open as PRs for review. Truncated, refusal, or malformed model responses are rejected with a 502 instead of being passed along.</p>
+            <summary>Will it overwrite my code?</summary>
+            <p>No. Resolutions come back as a PR to review, with a reason and confidence score.</p>
           </details>
           <details>
-            <summary>Does it work when Claude is retired or we want a different model?</summary>
-            <p>Yes. The model is configurable via the <code>ANTHROPIC_MODEL</code> Worker variable, so it can be updated without code changes.</p>
+            <summary>Can we use a different model?</summary>
+            <p>Yes. Set <code>ANTHROPIC_MODEL</code> on the Worker.</p>
           </details>
           <details>
-            <summary>What if GitHub's billing API has a transient hiccup?</summary>
-            <p>Trelliswood only caches definitive subscription results. Temporary GitHub or network errors return 503 rather than denying a paying account.</p>
+            <summary>What if GitHub billing glitches?</summary>
+            <p>We return 503 instead of blocking a paying account.</p>
           </details>
           <details>
-            <summary>Can we limit it to one repository or workflow?</summary>
-            <p>Yes. Optional allowlists restrict access by exact <code>owner/repo</code> and exact <code>workflow_ref</code> values.</p>
+            <summary>Can we limit which repos can call it?</summary>
+            <p>Yes. Allowlist exact <code>owner/repo</code> and <code>workflow_ref</code> values.</p>
           </details>
         </div>
       </div>
@@ -1258,12 +1258,12 @@
     <section class="final">
       <div class="wrap">
         <img class="final-logo" src="/assets/logo.webp" width="112" height="112" alt="Trelliswood — interlocking wood beams" />
-        <p class="kicker">Let it grow</p>
-        <h2>Your fork, trained toward upstream.</h2>
-        <p>Stop scheduling sync days. Put the conflict resolution behind a verified boundary and let reviewed PRs do the rest.</p>
+        <p class="kicker">Ready?</p>
+        <h2>Stop hand-merging upstream.</h2>
+        <p>Set it up once. Review the PRs. Get your week back.</p>
         <div class="final-actions">
           <a class="btn btn-primary" href="#pricing">Start syncing</a>
-          <a class="btn btn-ghost" href="#how">Review the request path</a>
+          <a class="btn btn-ghost" href="#how">See how it works</a>
         </div>
       </div>
     </section>
@@ -1281,7 +1281,7 @@
         <a href="#pricing">Pricing</a>
         <a href="#faq">FAQ</a>
       </nav>
-      <span>© <span id="year">2026</span> Trelliswood. Keep your fork in growth.</span>
+      <span>© <span id="year">2026</span> Trelliswood.</span>
     </div>
   </footer>
 
