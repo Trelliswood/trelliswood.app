@@ -8,8 +8,14 @@
   <meta property="og:title" content="Trelliswood — AI merge resolution for GitHub forks" />
   <meta property="og:description" content="Keep your fork in growth. Not in conflict." />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://trelliswood.app/" />
+  <meta property="og:image" content="https://trelliswood.app/assets/og-image.jpg" />
+  <meta property="og:image:alt" content="Trelliswood logo — interlocking green and natural wood beams" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://trelliswood.app/assets/og-image.jpg" />
   <meta name="theme-color" content="#143a2b" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23143a2b'/%3E%3Cpath d='M16 48V18M32 48V12M48 48V24M12 30h40M12 40h40' stroke='%23e9d9a8' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
   <style>
     :root {
       --paper: #f7f4ec;
@@ -97,9 +103,12 @@
     }
 
     .brand-mark {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       flex: none;
+      border-radius: 9px;
+      object-fit: cover;
+      box-shadow: 0 4px 10px -4px rgba(20, 58, 43, .45);
     }
 
     .nav-links {
@@ -809,7 +818,16 @@
       font-size: 1.05rem;
     }
 
-    .footer-brand svg { width: 26px; height: 26px; }
+    .footer-brand img { width: 28px; height: 28px; border-radius: 7px; }
+
+    .final-logo {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 24px;
+      border-radius: 24px;
+      object-fit: cover;
+      box-shadow: var(--shadow);
+    }
 
     footer nav {
       display: flex;
@@ -859,10 +877,7 @@
   <header>
     <div class="wrap nav">
       <a class="brand" href="#top" aria-label="Trelliswood home">
-        <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <rect width="64" height="64" rx="14" fill="#143a2b"/>
-          <path d="M16 48V18M32 48V12M48 48V24M12 30h40M12 40h40" stroke="#e9d9a8" stroke-width="5" stroke-linecap="round"/>
-        </svg>
+        <img class="brand-mark" src="/assets/logo.webp" width="36" height="36" alt="" />
         Trelliswood
       </a>
 
@@ -1242,6 +1257,7 @@
 
     <section class="final">
       <div class="wrap">
+        <img class="final-logo" src="/assets/logo.webp" width="112" height="112" alt="Trelliswood — interlocking wood beams" />
         <p class="kicker">Let it grow</p>
         <h2>Your fork, trained toward upstream.</h2>
         <p>Stop scheduling sync days. Put the conflict resolution behind a verified boundary and let reviewed PRs do the rest.</p>
@@ -1256,10 +1272,7 @@
   <footer>
     <div class="wrap footer-grid">
       <span class="footer-brand">
-        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <rect width="64" height="64" rx="14" fill="#143a2b"/>
-          <path d="M16 48V18M32 48V12M48 48V24M12 30h40M12 40h40" stroke="#e9d9a8" stroke-width="5" stroke-linecap="round"/>
-        </svg>
+        <img src="/assets/logo.webp" width="28" height="28" alt="" />
         Trelliswood
       </span>
       <nav aria-label="Footer">
