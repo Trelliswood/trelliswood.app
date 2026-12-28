@@ -771,6 +771,26 @@
       max-width: 68ch;
     }
 
+    /* Support */
+    .support-card {
+      max-width: 640px;
+      margin-inline: auto;
+      text-align: center;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 40px 32px;
+      box-shadow: var(--shadow);
+    }
+
+    .support-card h2 { margin-bottom: 12px; }
+
+    .support-card p {
+      color: var(--ink-soft);
+      margin: 0 auto 24px;
+      max-width: 44ch;
+    }
+
     /* Final CTA */
     .final {
       text-align: center;
@@ -885,6 +905,7 @@
         <li><a href="#how">How it works</a></li>
         <li><a href="#security">Security</a></li>
         <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#support">Support</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
 
@@ -1255,6 +1276,20 @@
       </div>
     </section>
 
+    <section class="section-alt" id="support">
+      <div class="wrap">
+        <div class="support-card">
+          <p class="kicker">Support</p>
+          <h2>Stuck? Talk to a human.</h2>
+          <p>Questions about setup, billing, or a tricky conflict? Open a chat and we'll help you sort it.</p>
+          <button class="btn btn-primary" id="open-chat" type="button">
+            Open chat
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5V3.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
     <section class="final">
       <div class="wrap">
         <img class="final-logo" src="/assets/logo.webp" width="112" height="112" alt="Trelliswood — interlocking wood beams" />
@@ -1279,6 +1314,7 @@
         <a href="#how">How it works</a>
         <a href="#security">Security</a>
         <a href="#pricing">Pricing</a>
+        <a href="#support">Support</a>
         <a href="#faq">FAQ</a>
       </nav>
       <span>© <span id="year">2026</span> Trelliswood.</span>
@@ -1287,6 +1323,37 @@
 
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
+
+    // tawk.to — fill these from Dashboard → Administration → Channels → Chat Widget
+    // (the Direct Chat Link looks like https://tawk.to/chat/<PROPERTY_ID>/<WIDGET_ID>)
+    var TAWK_PROPERTY_ID = "6b322e9792e4cf44412cda3a";
+    var TAWK_WIDGET_ID = "1kau0c0c3";
+
+    function tawkChatUrl() {
+      return "https://tawk.to/chat/" + TAWK_PROPERTY_ID + "/" + (TAWK_WIDGET_ID || "default");
+    }
+
+    if (TAWK_PROPERTY_ID && TAWK_WIDGET_ID) {
+      var Tawk_API = window.Tawk_API = window.Tawk_API || {};
+      var Tawk_LoadStart = new Date();
+      (function () {
+        var s1 = document.createElement("script");
+        var s0 = document.getElementsByTagName("script")[0];
+        s1.async = true;
+        s1.src = "https://embed.tawk.to/" + TAWK_PROPERTY_ID + "/" + TAWK_WIDGET_ID;
+        s1.charset = "UTF-8";
+        s1.setAttribute("crossorigin", "*");
+        s0.parentNode.insertBefore(s1, s0);
+      })();
+    }
+
+    document.getElementById("open-chat").addEventListener("click", function () {
+      if (window.Tawk_API && typeof window.Tawk_API.maximize === "function") {
+        window.Tawk_API.maximize();
+      } else if (TAWK_PROPERTY_ID && TAWK_WIDGET_ID) {
+        window.open(tawkChatUrl(), "_blank", "noopener");
+      }
+    });
   </script>
 </body>
 </html>
