@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — Trelliswood</title>
+  <meta name="description" content="How Trelliswood handles data: no user database, no repository cloning, conflict-only processing." />
+  <meta name="theme-color" content="#143a2b" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+  <style>
+    :root {
+      --paper: #f7f4ec;
+      --paper-2: #efe9dc;
+      --ink: #16241d;
+      --ink-soft: #46564c;
+      --forest: #143a2b;
+      --forest-2: #1d4c38;
+      --moss: #2f6b4f;
+      --leaf: #5d9b73;
+      --amber: #c17a2b;
+      --amber-soft: #f3e3c8;
+      --line: #d9d1bf;
+      --white: #fffdf8;
+      --radius: 18px;
+      --shadow: 0 24px 60px -28px rgba(20, 58, 43, .35);
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 17px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--forest); }
+
+    .wrap {
+      width: min(900px, 100% - 40px);
+      margin-inline: auto;
+    }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      background: rgba(247, 244, 236, .9);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-family: var(--serif);
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--forest);
+    }
+
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      box-shadow: 0 4px 10px -4px rgba(20, 58, 43, .45);
+    }
+
+    .back-link {
+      font-size: .92rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--ink-soft);
+    }
+
+    .back-link:hover { color: var(--forest); }
+
+    main { padding: 56px 0 72px; }
+
+    .doc-head {
+      padding-bottom: 28px;
+      margin-bottom: 34px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .kicker {
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin: 0 0 10px;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--serif);
+      color: var(--forest);
+      line-height: 1.16;
+      letter-spacing: -.015em;
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 4.5vw, 3.2rem);
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-size: 1.55rem;
+      margin: 0 0 14px;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      margin: 26px 0 8px;
+    }
+
+    p { margin: 0 0 16px; color: var(--ink-soft); }
+
+    .meta {
+      font-size: .9rem;
+      color: var(--ink-soft);
+      margin: 0;
+    }
+
+    .meta strong { color: var(--ink); }
+
+    section {
+      padding: 30px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    section:last-of-type { border-bottom: 0; }
+
+    .note {
+      background: var(--amber-soft);
+      border: 1px solid #e3c796;
+      color: #6f4511;
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-size: .9rem;
+      margin-bottom: 30px;
+    }
+
+    .note p { color: inherit; margin: 0; }
+
+    .placeholder {
+      background: #fbe9c7;
+      border-bottom: 1px dashed #c17a2b;
+      padding: 0 3px;
+      border-radius: 3px;
+      color: #6f4511;
+    }
+
+    ul, ol { margin: 0 0 16px; padding-left: 22px; color: var(--ink-soft); }
+
+    li { margin-bottom: 8px; }
+
+    li strong, p strong { color: var(--ink); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--white);
+      margin: 18px 0 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .88rem;
+      min-width: 680px;
+    }
+
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      background: var(--paper-2);
+      color: var(--forest);
+      font-weight: 700;
+      font-size: .78rem;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    td { color: var(--ink-soft); }
+
+    td strong { color: var(--ink); }
+
+    .summary {
+      background: var(--forest);
+      color: #e8f0ea;
+      border-radius: 22px;
+      padding: 32px;
+      margin-top: 34px;
+      box-shadow: var(--shadow);
+    }
+
+    .summary h2 { color: #f8fbf9; }
+
+    .summary p, .summary li { color: rgba(232, 240, 234, .82); }
+
+    .summary strong { color: #f8fbf9; }
+
+    .summary ul { margin-bottom: 0; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 28px 0 38px;
+      color: var(--ink-soft);
+      font-size: .88rem;
+    }
+
+    .footer-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--serif);
+      font-weight: 700;
+      color: var(--forest);
+    }
+
+    .footer-brand img { width: 26px; height: 26px; border-radius: 7px; }
+
+    footer a { color: var(--ink-soft); text-decoration: none; }
+    footer a:hover { color: var(--forest); }
+
+    @media (max-width: 640px) {
+      body { font-size: 16px; }
+      main { padding-top: 34px; }
+      .summary { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="/">
+        <img src="/assets/logo.webp" width="36" height="36" alt="" />
+        Trelliswood
+      </a>
+      <a class="back-link" href="/">&larr; Back to home</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="doc-head">
+        <p class="kicker">Legal</p>
+        <h1>Privacy Policy — Trelliswood</h1>
+        <p class="meta">
+          <strong>Effective Date:</strong> December 27, 2026<br />
+          <strong>Last Updated:</strong> December 27, 2026
+        </p>
+      </div>
+
+      <section id="who-we-are">
+        <h2>1. Who We Are (Data Controller)</h2>
+        <p>
+          This Privacy Policy explains how <strong>Spectrumveil - Unipessoal Lda</strong> ("we", "us", "our") collects, processes, and protects personal data when you install or use the <strong>Trelliswood</strong> GitHub App and its associated Cloudflare Worker proxy service (collectively, the "Service").
+        </p>
+        <p>
+          For the purposes of the General Data Protection Regulation (EU GDPR) and UK GDPR, we act as the <strong>Data Controller</strong> for account authentication and subscription verification data, and as a <strong>Data Processor</strong> (or sub-processor intermediary) for code snippets submitted for AI conflict resolution.
+        </p>
+        <ul>
+          <li><strong>Data Controller:</strong> Spectrumveil - Unipessoal Lda</li>
+          <li><strong>Address:</strong> Rua Dom Luís de Noronha, 7, Cave Direita, 2800-292 Almada, Portugal</li>
+          <li><strong>Contact / Privacy Inquiries:</strong> <a href="mailto:privacy@trelliswood.app">privacy@trelliswood.app</a></li>
+        </ul>
+      </section>
+
+      <section id="architecture">
+        <h2>2. How Our Architecture Minimizes Data</h2>
+        <p>Trelliswood is designed with <strong>privacy by design and default</strong>:</p>
+        <ul>
+          <li><strong>No User Database:</strong> We do not maintain a database of users, repositories, source code, or historical sync logs.</li>
+          <li><strong>No Repository Cloning:</strong> All Git operations (<code>fetch</code>, <code>merge</code>, conflict detection, and Pull Request creation) execute directly on <strong>your own GitHub Actions runners</strong>, not on our servers.</li>
+          <li><strong>Conflict-Only Processing:</strong> Only the specific conflict block (plus optional file path and fork intent context) is transmitted to our stateless proxy when an AI resolution is requested.</li>
+        </ul>
+      </section>
+
+      <section id="data-we-process">
+        <h2>3. What Data We Process, Purpose, and Legal Basis</h2>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data Category</th>
+                <th>Examples</th>
+                <th>Purpose of Processing</th>
+                <th>Legal Basis (GDPR Art. 6)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>GitHub Authentication Identifiers</strong></td>
+                <td>GitHub Actions OIDC token claims (<code>repository_owner_id</code>, issuer, audience)</td>
+                <td>To cryptographically verify that requests originate from an authorized GitHub Actions workflow.</td>
+                <td><strong>Contractual Necessity</strong> (Art. 6(1)(b)) &amp; <strong>Legitimate Interest</strong> (security/fraud prevention, Art. 6(1)(f)).</td>
+              </tr>
+              <tr>
+                <td><strong>Subscription Status</strong></td>
+                <td>GitHub Marketplace plan ID, active/inactive status</td>
+                <td>To verify an active GitHub Marketplace subscription before proxying AI requests.</td>
+                <td><strong>Contractual Necessity</strong> (Art. 6(1)(b)).</td>
+              </tr>
+              <tr>
+                <td><strong>Conflict Payloads</strong></td>
+                <td><code>filePath</code>, <code>conflictBlock</code> (code snippet), optional <code>forkIntent</code> note</td>
+                <td>To generate an AI-assisted merge conflict resolution and return it to your GitHub Action.</td>
+                <td><strong>Contractual Necessity</strong> (Art. 6(1)(b)).</td>
+              </tr>
+              <tr>
+                <td><strong>Operational / Edge Metadata</strong></td>
+                <td>Request timestamps, HTTP status codes, IP addresses (transient)</td>
+                <td>To route requests, prevent abuse/DDoS, and maintain service reliability.</td>
+                <td><strong>Legitimate Interest</strong> (Art. 6(1)(f)).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <em>Note on Personal Data in Code:</em> Because conflict blocks are extracted from your repositories, they may incidentally contain personal data (such as author names or email addresses in code comments). You are responsible for ensuring you have the legal right to submit any repository content containing personal data to the Service.
+        </p>
+      </section>
+
+      <section id="retention">
+        <h2>4. Data Retention</h2>
+        <p>Because Trelliswood operates without a persistent database:</p>
+        <ul>
+          <li><strong>OIDC Tokens &amp; Conflict Payloads:</strong> Processed strictly <strong>in memory</strong> during the active HTTP request and immediately discarded after the response is returned to your GitHub Action. We do not log, store, or retain your source code or conflict blocks.</li>
+          <li><strong>Subscription Cache:</strong> Only a minimal boolean flag (<code>active: true/false</code>) associated with your GitHub <code>account_id</code> is stored transiently in Cloudflare's edge cache for up to <strong>5 minutes (300 seconds)</strong> to avoid excessive calls to the GitHub API.</li>
+          <li><strong>Audit Logs:</strong> Permanent sync logs and conflict resolution justifications live exclusively inside <strong>your own GitHub repository</strong> as Pull Requests under your control.</li>
+        </ul>
+      </section>
+
+      <section id="sub-processors">
+        <h2>5. Sub-Processors &amp; Third-Party Sharing</h2>
+        <p>We do not sell your personal data. We share data only with the following essential infrastructure and API providers ("Sub-Processors") needed to deliver the Service:</p>
+        <ol>
+          <li><strong>Cloudflare, Inc.</strong> (Edge Compute &amp; Security) — Hosts our stateless Worker proxy and transient 5-minute edge cache.</li>
+          <li><strong>GitHub, Inc.</strong> (Authentication &amp; Billing) — Provides OIDC public keys (<code>JWKS</code>) for token verification and Marketplace subscription status (<code>GET /marketplace_listing/accounts/{account_id}</code>).</li>
+          <li><strong>Anthropic, PBC</strong> (AI Inference) — Receives the submitted <code>filePath</code>, <code>conflictBlock</code>, and optional <code>forkIntent</code> via its commercial API to generate the conflict resolution.</li>
+        </ol>
+      </section>
+
+      <section id="transfers">
+        <h2>6. International Data Transfers</h2>
+        <p>Our Sub-Processors (Cloudflare, GitHub, and Anthropic) operate globally, including in the United States. Where personal data is transferred outside the European Economic Area (EEA), UK, or Switzerland, transfers are safeguarded by:</p>
+        <ul>
+          <li>The <strong>EU-U.S. Data Privacy Framework</strong> (where certified), and/or</li>
+          <li><strong>Standard Contractual Clauses (SCCs)</strong> adopted by the European Commission under GDPR Article 46.</li>
+        </ul>
+      </section>
+
+      <section id="rights">
+        <h2>7. Your GDPR Rights</h2>
+        <p>Under the GDPR, if you are located in the EEA, UK, or Switzerland, you have the right to:</p>
+        <ul>
+          <li><strong>Access</strong> the personal data we hold about you (Art. 15).</li>
+          <li><strong>Rectify</strong> inaccurate personal data (Art. 16).</li>
+          <li><strong>Erase</strong> your personal data ("right to be forgotten," Art. 17).</li>
+          <li><strong>Restrict</strong> or <strong>Object</strong> to processing (Art. 18 &amp; 21).</li>
+          <li><strong>Data Portability</strong> (Art. 20).</li>
+          <li><strong>Lodge a Complaint</strong> with your local data protection supervisory authority (e.g., CNPD in Portugal, or your country's equivalent).</li>
+        </ul>
+        <p>
+          Because we do not store user accounts, code, or logs on our servers, we generally hold no persistent personal data after a request completes (and any cached subscription flag expires automatically within 5 minutes). To exercise your rights or ask questions, contact us at <a href="mailto:privacy@trelliswood.app">privacy@trelliswood.app</a>.
+        </p>
+      </section>
+
+      <section id="security">
+        <h2>8. Security Measures</h2>
+        <p>We protect data in transit and at rest using:</p>
+        <ul>
+          <li><strong>TLS/HTTPS encryption</strong> for all communications between GitHub Actions, our Cloudflare Worker, GitHub APIs, and Anthropic.</li>
+          <li><strong>Cryptographic OIDC verification</strong> using GitHub's public JWKS keys before processing any request.</li>
+          <li><strong>Strict secret isolation</strong> (our Anthropic API key and GitHub App private key never leave Cloudflare's encrypted environment).</li>
+        </ul>
+      </section>
+
+      <section id="changes">
+        <h2>9. Changes to This Policy</h2>
+        <p>We may update this Privacy Policy from time to time to reflect changes in our architecture, sub-processors, or legal obligations. The "Last Updated" date at the top will indicate when revisions were made.</p>
+      </section>
+
+      <div class="summary">
+        <h2>Plain-English Summary</h2>
+        <ul>
+          <li><strong>We don't have a database:</strong> We don't store your code, your user profile, or a history of your syncs. Everything stays on your own GitHub account and GitHub Actions runners.</li>
+          <li><strong>We only see the conflict snippet:</strong> When a merge conflict happens, your GitHub Action sends <em>only</em> that small conflict block (plus the file name and any optional note you add) to our proxy so Claude can resolve it. We immediately discard it after sending the answer back.</li>
+          <li><strong>How we check your account:</strong> We verify your GitHub Actions token (OIDC) and ask GitHub if you have an active Marketplace subscription. We remember that "yes/no" answer for just <strong>5 minutes</strong> so we don't spam GitHub's API, then it expires automatically.</li>
+          <li><strong>Who helps us run it:</strong> We rely on <strong>Cloudflare</strong> (to run the proxy), <strong>GitHub</strong> (to verify tokens and subscriptions), and <strong>Anthropic</strong> (to generate the AI fix). We never sell your data.</li>
+          <li><strong>Your rights:</strong> You stay in full control of your code and Pull Requests inside your own repo. Since we don't keep your data around, there's practically nothing to delete—and you can always email us with any privacy questions.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap footer-grid">
+      <span class="footer-brand">
+        <img src="/assets/logo.webp" width="26" height="26" alt="" />
+        Trelliswood
+      </span>
+      <span><a href="/">Home</a> &middot; <a href="mailto:privacy@trelliswood.app">Privacy contact</a></span>
+    </div>
+  </footer>
+</body>
+</html>
